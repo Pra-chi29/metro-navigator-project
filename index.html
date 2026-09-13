@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Metro Navigator — DSA Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E17;
+    --panel:#101728;
+    --panel-2:#0D1320;
+    --line-hair:#1E2A40;
+    --text:#E8ECF4;
+    --muted:#7E8AA3;
+    --yellow:#FFC60B;
+    --blue:#3E7BFA;
+    --red:#E63946;
+    --violet:#A35DE8;
+    --green:#2DC653;
+    --glow: 0 0 18px;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(62,123,250,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 10%, rgba(255,198,11,0.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* ===== Top bar ===== */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 36px;
+    border-bottom:1px solid var(--line-hair);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:conic-gradient(from 220deg, var(--yellow), var(--blue), var(--violet), var(--red), var(--yellow));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 22px rgba(62,123,250,.35);
+  }
+  .brand-mark span{font-family:'Space Grotesk';font-weight:700;color:#0A0E17;font-size:15px;}
+  .brand h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px;}
+  .brand p{margin:0;font-size:11.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;}
+  .stat-strip{display:flex;gap:26px;}
+  .stat-strip div{text-align:right;}
+  .stat-strip .num{font-family:'JetBrains Mono';font-size:18px;font-weight:700;}
+  .stat-strip .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+
+  /* ===== Layout ===== */
+  .shell{display:grid;grid-template-columns:300px 1fr;gap:0;min-height:calc(100vh - 86px);}
+  nav.menu{
+    border-right:1px solid var(--line-hair);
+    padding:26px 18px;
+  }
+  .menu-eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:4px 10px 14px;}
+  .menu-item{
+    display:flex;align-items:center;gap:12px;
+    width:100%;text-align:left;background:transparent;border:1px solid transparent;
+    color:var(--text);padding:13px 12px;border-radius:10px;cursor:pointer;
+    font-size:13.5px;margin-bottom:4px;transition:.15s ease;
+  }
+  .menu-item .tag{
+    font-family:'JetBrains Mono';font-size:11px;color:var(--muted);
+    width:22px;flex-shrink:0;
+  }
+  .menu-item:hover{background:var(--panel);border-color:var(--line-hair);}
+  .menu-item.active{
+    background:linear-gradient(90deg, rgba(62,123,250,.16), rgba(62,123,250,.02));
+    border-color:rgba(62,123,250,.4);
+  }
+  .menu-item.active .tag{color:var(--blue);}
+  .menu-foot{margin-top:22px;padding:14px 14px;border-top:1px dashed var(--line-hair);font-size:11.5px;color:var(--muted);line-height:1.55;}
+  .menu-foot b{color:var(--text);}
+
+  main{padding:30px 36px 50px;}
+  .panel-head{margin-bottom:20px;}
+  .panel-head .eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase;font-weight:600;}
+  .panel-head h2{font-family:'Space Grotesk';font-size:25px;margin:6px 0 6px;font-weight:600;}
+  .panel-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:640px;line-height:1.5;}
+
+  /* ===== controls row ===== */
+  .controls{
+    display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;
+    background:var(--panel);border:1px solid var(--line-hair);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:22px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;min-width:200px;flex:1;}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+  select, input[type=text]{
+    background:var(--panel-2);border:1px solid var(--line-hair);color:var(--text);
+    padding:11px 12px;border-radius:9px;font-size:13.5px;font-family:'IBM Plex Sans';outline:none;
+  }
+  select:focus, input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(62,123,250,.15);}
+  .swap-btn{
+    width:40px;height:40px;border-radius:9px;border:1px solid var(--line-hair);background:var(--panel-2);
+    color:var(--muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;
+    transition:.15s;
+  }
+  .swap-btn:hover{color:var(--blue);border-color:var(--blue);}
+  .run-btn{
+    background:linear-gradient(135deg, var(--blue), #2657c9);
+    border:none;color:white;padding:12px 22px;border-radius:9px;font-weight:600;font-size:13.5px;
+    cursor:pointer;box-shadow:0 6px 20px rgba(62,123,250,.25); letter-spacing:.2px;
+    transition:.15s;
+  }
+  .run-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(62,123,250,.4);}
+  .run-btn:active{transform:translateY(0);}
+
+  /* ===== content grid ===== */
+  .content-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:980px){ .content-grid{grid-template-columns:1fr;} .shell{grid-template-columns:1fr;} nav.menu{display:none;} }
+
+  .card{
+    background:var(--panel);border:1px solid var(--line-hair);border-radius:var(--radius);
+    padding:20px 22px;
+  }
+  .card h3{font-family:'Space Grotesk';font-size:14px;margin:0 0 14px;font-weight:600;
+    display:flex;align-items:center;justify-content:space-between;}
+  .card h3 .badge{font-family:'JetBrains Mono';font-size:10.5px;color:var(--muted);font-weight:400;}
+
+  /* ===== Map / SVG ===== */
+  .map-wrap{position:relative;}
+  svg{width:100%;height:auto;display:block;}
+  .rail{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.92;}
+  .rail-yellow{stroke:var(--yellow);}
+  .rail-blue{stroke:var(--blue);}
+  .rail-red{stroke:var(--red);}
+  .rail-violet{stroke:var(--violet);}
+  .route-path{
+    fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;
+    stroke-dasharray: 6 8; opacity:0;
+    filter:drop-shadow(0 0 6px rgba(255,255,255,.9));
+  }
+  .route-path.active{opacity:1; animation:dash 1.1s linear infinite;}
+  @keyframes dash{to{stroke-dashoffset:-28;}}
+  .station-dot{stroke:#0A0E17;stroke-width:2;cursor:pointer;transition:r .12s;}
+  .station-dot:hover{r:7.5;}
+  .station-dot.interchange{r:6.5;fill:#0A0E17;stroke-width:3;}
+  .station-dot.endpoint{r:8;fill:#fff;stroke:#0A0E17;}
+  .station-label{font-family:'JetBrains Mono';font-size:7.6px;fill:var(--muted);}
+  .station-label.hl{fill:var(--text);font-weight:700;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:14px;height:4px;border-radius:2px;display:inline-block;}
+
+  /* ===== results panel ===== */
+  .metric-row{display:flex;gap:14px;margin-bottom:16px;}
+  .metric{
+    flex:1;background:var(--panel-2);border:1px solid var(--line-hair);border-radius:11px;
+    padding:14px 16px;
+  }
+  .metric .v{font-family:'JetBrains Mono';font-size:22px;font-weight:700;}
+  .metric .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+  .metric.accent .v{color:var(--blue);}
+  .metric.accent2 .v{color:var(--yellow);}
+
+  .route-list{list-style:none;margin:0;padding:0;position:relative;}
+  .route-list li{
+    position:relative;padding:10px 0 10px 26px;font-size:13px;border-bottom:1px dashed var(--line-hair);
+  }
+  .route-list li:last-child{border-bottom:none;}
+  .route-list li::before{
+    content:'';position:absolute;left:4px;top:16px;width:9px;height:9px;border-radius:50%;
+    background:var(--blue);border:2px solid var(--text);
+  }
+  .route-list li.interchange::before{background:var(--violet);}
+  .route-list li b{font-weight:600;}
+  .route-list li .ln{font-family:'JetBrains Mono';font-size:10px;color:var(--muted);margin-left:6px;}
+  .route-list::before{
+    content:'';position:absolute;left:8px;top:18px;bottom:18px;width:1.5px;background:var(--line-hair);
+  }
+
+  .station-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:420px;overflow:auto;padding-right:4px;}
+  .station-chip{
+    background:var(--panel-2);border:1px solid var(--line-hair);border-radius:9px;padding:9px 11px;
+    font-size:12px;display:flex;align-items:center;gap:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .empty-state{color:var(--muted);font-size:13px;text-align:center;padding:40px 10px;line-height:1.6;}
+  .empty-state b{color:var(--text);}
+
+  ::-webkit-scrollbar{width:7px;}
+  ::-webkit-scrollbar-thumb{background:var(--line-hair);border-radius:6px;}
+
+  /* ===== Entrance choreography ===== */
+  @media (prefers-reduced-motion: no-preference){
+    body.loading{overflow:hidden;}
+    .boot-screen{
+      position:fixed;inset:0;z-index:999;background:var(--bg);
+      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+      transition:opacity .6s ease, visibility .6s ease;
+    }
+    .boot-screen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+    .boot-mark{
+      width:54px;height:54px;border-radius:14px;
+      background:conic-gradient(from 220deg, var(--yellow), var(--blue), var(--violet), var(--red), var(--yellow));
+      animation:spin 1.6s linear infinite;
+      box-shadow:0 0 40px rgba(62,123,250,.4);
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .boot-text{font-family:'JetBrains Mono';font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+    .boot-bar{width:200px;height:2px;background:var(--line-hair);border-radius:2px;overflow:hidden;}
+    .boot-bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--blue),var(--violet));
+      animation:boot-load 1.1s ease-in-out infinite;}
+    @keyframes boot-load{0%{transform:translateX(-100%);}100%{transform:translateX(430%);}}
+
+    header{animation:slideDown .7s cubic-bezier(.16,1,.3,1) both;}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+
+    nav.menu{animation:slideRight .7s cubic-bezier(.16,1,.3,1) .15s both;}
+    @keyframes slideRight{from{opacity:0;transform:translateX(-16px);}to{opacity:1;transform:translateX(0);}}
+    .menu-item{opacity:0;animation:fadeUp .5s ease both;}
+    .menu-item:nth-child(2){animation-delay:.28s;}
+    .menu-item:nth-child(3){animation-delay:.34s;}
+    .menu-item:nth-child(4){animation-delay:.40s;}
+    .menu-item:nth-child(5){animation-delay:.46s;}
+    .menu-item:nth-child(6){animation-delay:.52s;}
+    .menu-item:nth-child(7){animation-delay:.58s;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+    main{animation:fadeIn .8s ease .25s both;}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    .controls{animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .35s both;}
+    .content-grid > .card:nth-child(1){animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .45s both;}
+    .content-grid > .card:nth-child(2),
+    .content-grid > #resultCard{animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .55s both;}
+
+    .rail{stroke-dasharray:1400;stroke-dashoffset:1400;animation:drawRail 1.8s cubic-bezier(.65,0,.35,1) .6s forwards;}
+    @keyframes drawRail{to{stroke-dashoffset:0;}}
+    .station-dot{opacity:0;animation:dotPop .4s ease both;}
+    @keyframes dotPop{from{opacity:0;transform:scale(0);}to{opacity:1;transform:scale(1);}}
+  }
+
+  .brand-mark{animation:pulseGlow 3.5s ease-in-out infinite;}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 22px rgba(62,123,250,.35);}50%{box-shadow:0 0 34px rgba(255,198,11,.45);}}
+
+  .station-dot.interchange{animation:interPulse 2.6s ease-in-out infinite;}
+  @keyframes interPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0));}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.7));}}
+
+  .train{
+    opacity:0; r:5.5; fill:#fff;
+    filter:drop-shadow(0 0 8px rgba(255,255,255,1)) drop-shadow(0 0 16px rgba(62,123,250,.9));
+  }
+  .train.active{opacity:1;}
+
+  .menu-item{position:relative;overflow:hidden;}
+  .menu-item::after{
+    content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.06),transparent);
+    transform:translateX(-120%);transition:transform .5s ease;
+  }
+  .menu-item:hover::after{transform:translateX(120%);}
+
+  .run-btn{position:relative;overflow:hidden;}
+  .run-btn .spinner{
+    display:inline-block;width:13px;height:13px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px;
+  }
+
+  .card, .metric, .station-chip, select, .run-btn, .swap-btn{transition:border-color .2s, box-shadow .2s, transform .2s;}
+  .card:hover{border-color:#28385a;}
+  .metric{animation:metricIn .4s cubic-bezier(.16,1,.3,1) both;}
+  @keyframes metricIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .route-list li{opacity:0;animation:rowIn .4s ease both;}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+
+  .present-btn{
+    background:var(--panel-2);border:1px solid var(--line-hair);color:var(--muted);
+    padding:9px 14px;border-radius:9px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:7px;
+    transition:.15s;
+  }
+  .present-btn:hover{color:var(--text);border-color:var(--blue);}
+  body.present-mode header{padding:14px 28px;}
+  body.present-mode .menu-foot{display:none;}
+</style>
+</head>
+<body class="loading">
+
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-mark"></div>
+  <div class="boot-text">Loading station graph…</div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark"><span>M</span></div>
+    <div>
+      <h1>Metro Navigator</h1>
+      <p>Graph &amp; Dijkstra DSA Console</p>
+    </div>
+  </div>
+  <div class="stat-strip">
+    <div><div class="num mono" id="statStations">--</div><div class="lbl">Stations</div></div>
+    <div><div class="num mono" id="statLines">4</div><div class="lbl">Lines</div></div>
+    <div><div class="num mono" id="statEdges">--</div><div class="lbl">Edges</div></div>
+    <button class="present-btn" id="presentBtn" title="Toggle presentation mode">⛶ Present</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="menu">
+    <div class="menu-eyebrow">Operations</div>
+    <button class="menu-item" data-mode="list"><span class="tag">01</span> List all stations</button>
+    <button class="menu-item" data-mode="map"><span class="tag">02</span> Show metro map</button>
+    <button class="menu-item active" data-mode="dist"><span class="tag">03</span> Shortest distance</button>
+    <button class="menu-item" data-mode="time"><span class="tag">04</span> Shortest time</button>
+    <button class="menu-item" data-mode="path_dist"><span class="tag">05</span> Shortest path · distance</button>
+    <button class="menu-item" data-mode="path_time"><span class="tag">06</span> Shortest path · time</button>
+
+    <div class="menu-foot">
+      Built on a weighted graph (<b>HashMap&lt;Vertex&gt;</b>) traversed with a custom
+      <b>min-heap Dijkstra</b>. Time cost per edge ≈ <b>120 + 40×km</b>, matching the
+      original <span class="mono">Graph_M.java</span> model.
+    </div>
+  </nav>
+
+  <main>
+    <div class="panel-head">
+      <div class="eyebrow" id="modeEyebrow">Module 03</div>
+      <h2 id="modeTitle">Shortest distance</h2>
+      <p id="modeDesc">Pick a source and a destination — the graph engine runs Dijkstra over the in-memory station map and returns the minimum-distance route in kilometres.</p>
+    </div>
+
+    <div class="controls" id="controlsRow">
+      <div class="field">
+        <label>Source station</label>
+        <select id="srcSelect"></select>
+      </div>
+      <button class="swap-btn" id="swapBtn" title="Swap source / destination">⇄</button>
+      <div class="field">
+        <label>Destination station</label>
+        <select id="dstSelect"></select>
+      </div>
+      <button class="run-btn" id="runBtn">Run query</button>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <h3>Network map <span class="badge" id="mapBadge">live route overlay</span></h3>
+        <div class="map-wrap" id="mapWrap"></div>
+        <div class="legend">
+          <span><i style="background:var(--yellow)"></i>Yellow line</span>
+          <span><i style="background:var(--blue)"></i>Blue line</span>
+          <span><i style="background:var(--red)"></i>Red line</span>
+          <span><i style="background:var(--violet)"></i>Violet line</span>
+          <span><i style="background:#fff"></i>Interchange</span>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard">
+        <h3>Result <span class="badge" id="resultBadge">awaiting query</span></h3>
+        <div id="resultBody">
+          <div class="empty-state">Choose a source and destination, then run a query.<br><b>The route will animate on the map.</b></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ================= GRAPH DATA (mirrors Graph_M.java's hardcoded map) ================= */
+const LINE_COLOR = { Y:'var(--yellow)', B:'var(--blue)', R:'var(--red)', V:'var(--violet)' };
+const LINE_NAME  = { Y:'Yellow', B:'Blue', R:'Red', V:'Violet' };
+
+// id, display name, x, y, lines[]
+const STATIONS = [
+  {id:'samaypur', name:'Samaypur Badli', x:200, y:50,  lines:['Y']},
+  {id:'gtbnagar', name:'GTB Nagar',      x:200, y:100, lines:['Y']},
+  {id:'vishwa',   name:'Vishwavidyalaya',x:200, y:150, lines:['Y']},
+  {id:'kashmere', name:'Kashmere Gate',  x:200, y:200, lines:['Y','R']},
+  {id:'chandni',  name:'Chandni Chowk',  x:200, y:250, lines:['Y']},
+  {id:'newdelhi', name:'New Delhi',      x:200, y:300, lines:['Y']},
+  {id:'rajiv',    name:'Rajiv Chowk',    x:200, y:360, lines:['Y','B']},
+  {id:'censec',   name:'Central Secretariat', x:200, y:420, lines:['Y','V']},
+  {id:'aiims',    name:'AIIMS',          x:200, y:470, lines:['Y']},
+  {id:'hauzkhas', name:'Hauz Khas',      x:200, y:520, lines:['Y']},
+  {id:'huda',     name:'HUDA City Centre', x:200, y:570, lines:['Y']},
+
+  {id:'dwarka21', name:'Dwarka Sector 21', x:50,  y:360, lines:['B']},
+  {id:'dwarka',   name:'Dwarka',         x:100, y:360, lines:['B']},
+  {id:'janakpuri',name:'Janakpuri West', x:150, y:360, lines:['B']},
+  {id:'mandi',    name:'Mandi House',    x:260, y:360, lines:['B','V']},
+  {id:'yamuna',   name:'Yamuna Bank',    x:320, y:360, lines:['B']},
+  {id:'noida15',  name:'Noida Sector 15',x:380, y:360, lines:['B']},
+  {id:'noidaec',  name:'Noida Electronic City', x:440, y:360, lines:['B']},
+
+  {id:'rithala',  name:'Rithala',        x:50,  y:200, lines:['R']},
+  {id:'rohini',   name:'Rohini West',    x:100, y:200, lines:['R']},
+  {id:'pitampura',name:'Pitampura',      x:150, y:200, lines:['R']},
+  {id:'shastri',  name:'Shastri Nagar',  x:250, y:200, lines:['R']},
+  {id:'tishazari',name:'Tis Hazari',     x:300, y:200, lines:['R']},
+  {id:'shahdara', name:'Shahdara',       x:360, y:200, lines:['R']},
+
+  {id:'ito',      name:'ITO',            x:320, y:400, lines:['V']},
+  {id:'lajpat',   name:'Lajpat Nagar',   x:260, y:470, lines:['V']},
+  {id:'kalkaji',  name:'Kalkaji Mandir', x:260, y:520, lines:['V']},
+  {id:'badarpur', name:'Badarpur',       x:260, y:570, lines:['V']},
+];
+
+// edges: [stationId, stationId, distanceKm]
+const EDGES = [
+  ['samaypur','gtbnagar',2.7],['gtbnagar','vishwa',2.4],['vishwa','kashmere',2.1],
+  ['kashmere','chandni',1.2],['chandni','newdelhi',1.6],['newdelhi','rajiv',1.1],
+  ['rajiv','censec',2.5],['censec','aiims',2.2],['aiims','hauzkhas',2.0],
+  ['hauzkhas','huda',8.4],
+
+  ['dwarka21','dwarka',2.2],['dwarka','janakpuri',4.1],['janakpuri','rajiv',9.5],
+  ['rajiv','mandi',2.4],['mandi','yamuna',3.8],['yamuna','noida15',3.1],['noida15','noidaec',2.6],
+
+  ['rithala','rohini',2.0],['rohini','pitampura',2.3],['pitampura','kashmere',4.7],
+  ['kashmere','shastri',1.8],['shastri','tishazari',1.4],['tishazari','shahdara',5.2],
+
+  ['mandi','ito',2.0],['ito','censec',2.3],
+  ['censec','lajpat',4.5],['lajpat','kalkaji',2.8],['kalkaji','badarpur',3.6],
+];
+
+/* ================= GRAPH ENGINE (Dijkstra, mirrors Graph_M.java) ================= */
+class MetroGraph{
+  constructor(stations, edges){
+    this.byId = {};
+    stations.forEach(s=> this.byId[s.id] = {...s, nbrs:{}});
+    edges.forEach(([a,b,d])=>{
+      this.byId[a].nbrs[b] = d;
+      this.byId[b].nbrs[a] = d;
+    });
+  }
+  // cost for an edge: distance mode -> km, time mode -> 120 + 40*km (seconds)
+  dijkstra(src, dst, mode){ // mode: 'distance' | 'time'
+    const dist = {}, prev = {}, visited = {};
+    Object.keys(this.byId).forEach(id => dist[id] = Infinity);
+    dist[src] = 0;
+    const pq = [[0, src]];
+    while(pq.length){
+      pq.sort((a,b)=>a[0]-b[0]);
+      const [d, u] = pq.shift();
+      if(visited[u]) continue;
+      visited[u] = true;
+      if(u === dst) break;
+      const nbrs = this.byId[u].nbrs;
+      for(const v in nbrs){
+        const km = nbrs[v];
+        const w = mode === 'time' ? (120 + 40*km) : km;
+        const nd = d + w;
+        if(nd < dist[v]){ dist[v] = nd; prev[v] = u; pq.push([nd, v]); }
+      }
+    }
+    if(dist[dst] === Infinity) return null;
+    const path = [];
+    let cur = dst;
+    while(cur !== undefined){ path.unshift(cur); cur = prev[cur]; }
+    return { cost: dist[dst], path };
+  }
+  interchanges(path){
+    const out = [];
+    let prevLines = null;
+    path.forEach((id, i)=>{
+      const st = this.byId[id];
+      const shared = prevLines ? st.lines.filter(l=>prevLines.includes(l)) : st.lines;
+      const isInterchange = i>0 && i<path.length-1 && st.lines.length>1;
+      out.push({ id, name: st.name, lines: st.lines, interchange: isInterchange });
+      prevLines = st.lines;
+    });
+    return out;
+  }
+}
+const graph = new MetroGraph(STATIONS, EDGES);
+
+/* ================= UI BOOTSTRAP ================= */
+const srcSelect = document.getElementById('srcSelect');
+const dstSelect = document.getElementById('dstSelect');
+document.getElementById('statStations').textContent = STATIONS.length;
+document.getElementById('statEdges').textContent = EDGES.length;
+
+const sortedStations = [...STATIONS].sort((a,b)=>a.name.localeCompare(b.name));
+sortedStations.forEach(s=>{
+  srcSelect.add(new Option(s.name, s.id));
+  dstSelect.add(new Option(s.name, s.id));
+});
+srcSelect.value = 'samaypur';
+dstSelect.value = 'badarpur';
+
+document.getElementById('swapBtn').addEventListener('click', ()=>{
+  const a = srcSelect.value; srcSelect.value = dstSelect.value; dstSelect.value = a;
+});
+
+/* ================= SVG MAP ================= */
+function lineColor(l){ return LINE_COLOR[l]; }
+
+function buildMapSVG(){
+  let svg = `<svg viewBox="0 0 500 630" xmlns="http://www.w3.org/2000/svg">`;
+  // draw rails (group by line using consecutive station chain order in EDGES per line set)
+  const railPaths = {
+    Y: ['samaypur','gtbnagar','vishwa','kashmere','chandni','newdelhi','rajiv','censec','aiims','hauzkhas','huda'],
+    B: ['dwarka21','dwarka','janakpuri','rajiv','mandi','yamuna','noida15','noidaec'],
+    R: ['rithala','rohini','pitampura','kashmere','shastri','tishazari','shahdara'],
+    V: ['mandi','ito','censec','lajpat','kalkaji','badarpur'],
+  };
+  Object.entries(railPaths).forEach(([line, ids])=>{
+    const pts = ids.map(id=>{const s=graph.byId[id]; return `${s.x},${s.y}`;}).join(' ');
+    svg += `<polyline class="rail rail-${line==='Y'?'yellow':line==='B'?'blue':line==='R'?'red':'violet'}" points="${pts}" />`;
+  });
+  // route overlay placeholder
+  svg += `<polyline id="routeOverlay" class="route-path" points="" />`;
+  svg += `<circle id="trainDot" class="train" r="5.5" cx="0" cy="0" />`;
+  // stations
+  STATIONS.forEach(s=>{
+    const color = LINE_COLOR[s.lines[0]];
+    const isInterchange = s.lines.length>1;
+    svg += `<circle class="station-dot${isInterchange?' interchange':''}" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="4.5" fill="${isInterchange?'#0A0E17':color}" stroke="${isInterchange?color:'#0A0E17'}" />`;
+    const labelX = s.x + 7;
+    const anchor = s.x > 430 ? 'end' : 'start';
+    const lx = anchor==='end' ? s.x-7 : labelX;
+    svg += `<text class="station-label" data-id="lbl-${s.id}" x="${lx}" y="${s.y+3}" text-anchor="${anchor}">${s.name}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('mapWrap').innerHTML = svg;
+}
+buildMapSVG();
+
+function clearHighlights(){
+  document.querySelectorAll('.station-dot').forEach(d=>{
+    d.classList.remove('endpoint');
+  });
+  document.querySelectorAll('.station-label').forEach(l=> l.classList.remove('hl'));
+  const overlay = document.getElementById('routeOverlay');
+  overlay.classList.remove('active');
+  overlay.setAttribute('points','');
+  if(trainRAF){ cancelAnimationFrame(trainRAF); trainRAF = null; }
+  const trainDot = document.getElementById('trainDot');
+  if(trainDot) trainDot.classList.remove('active');
+}
+
+function highlightRoute(path){
+  clearHighlights();
+  const pts = path.map(id=>{const s=graph.byId[id]; return `${s.x},${s.y}`;}).join(' ');
+  const overlay = document.getElementById('routeOverlay');
+  overlay.setAttribute('points', pts);
+  overlay.classList.add('active');
+  path.forEach((id,i)=>{
+    const dot = document.querySelector(`.station-dot[data-id="${id}"]`);
+    const lbl = document.querySelector(`[data-id="lbl-${id}"]`);
+    if(lbl) lbl.classList.add('hl');
+    if(i===0 || i===path.length-1) dot && dot.classList.add('endpoint');
+  });
+  animateTrain(path);
+}
+
+let trainRAF = null;
+function animateTrain(path){
+  const trainDot = document.getElementById('trainDot');
+  if(trainRAF) cancelAnimationFrame(trainRAF);
+  if(path.length < 2){ trainDot.classList.remove('active'); return; }
+  const pts = path.map(id=>graph.byId[id]);
+  // build cumulative segment lengths
+  const segs = [];
+  let total = 0;
+  for(let i=0;i<pts.length-1;i++){
+    const dx = pts[i+1].x-pts[i].x, dy = pts[i+1].y-pts[i].y;
+    const len = Math.hypot(dx,dy);
+    segs.push(len); total += len;
+  }
+  const duration = Math.min(5200, Math.max(1800, total * 11));
+  trainDot.classList.add('active');
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min(1, (now-start)/duration);
+    const target = t * total;
+    let acc = 0, idx = 0;
+    while(idx < segs.length && acc+segs[idx] < target){ acc += segs[idx]; idx++; }
+    if(idx >= segs.length){ idx = segs.length-1; acc = total - segs[idx]; }
+    const segT = segs[idx] ? (target-acc)/segs[idx] : 0;
+    const a = pts[idx], b = pts[idx+1] || pts[idx];
+    const cx = a.x + (b.x-a.x)*segT;
+    const cy = a.y + (b.y-a.y)*segT;
+    trainDot.setAttribute('cx', cx);
+    trainDot.setAttribute('cy', cy);
+    if(t < 1){ trainRAF = requestAnimationFrame(frame); }
+    else { trainRAF = requestAnimationFrame(frame2(start, duration)); }
+  }
+  function frame2(){ // loop back-to-start after a short pause for an ambient ride
+    return function loop(now){
+      const elapsed = (now-start) % (duration + 700);
+      if(elapsed > duration){ trainRAF = requestAnimationFrame(loop); return; }
+      const t = elapsed/duration;
+      const target = t * total;
+      let acc = 0, idx = 0;
+      while(idx < segs.length && acc+segs[idx] < target){ acc += segs[idx]; idx++; }
+      if(idx >= segs.length){ idx = segs.length-1; acc = total - segs[idx]; }
+      const segT = segs[idx] ? (target-acc)/segs[idx] : 0;
+      const a = pts[idx], b = pts[idx+1] || pts[idx];
+      trainDot.setAttribute('cx', a.x + (b.x-a.x)*segT);
+      trainDot.setAttribute('cy', a.y + (b.y-a.y)*segT);
+      trainRAF = requestAnimationFrame(loop);
+    };
+  }
+  trainRAF = requestAnimationFrame(frame);
+}
+
+/* ================= MODES ================= */
+const MODES = {
+  list: {
+    eyebrow:'Module 01', title:'List all stations',
+    desc:'Every vertex currently registered in the station graph, grouped by line colour.',
+    showControls:false,
+  },
+  map: {
+    eyebrow:'Module 02', title:'Show metro map',
+    desc:'The full network rendered from station coordinates — four lines, three interchange hubs.',
+    showControls:false,
+  },
+  dist: {
+    eyebrow:'Module 03', title:'Shortest distance',
+    desc:'Pick a source and a destination — the graph engine runs Dijkstra over the in-memory station map and returns the minimum-distance route in kilometres.',
+    showControls:true,
+  },
+  time: {
+    eyebrow:'Module 04', title:'Shortest time',
+    desc:'Same graph, different edge weights: each hop costs 120s boarding + 40s per kilometre, matching the original time model.',
+    showControls:true,
+  },
+  path_dist: {
+    eyebrow:'Module 05', title:'Shortest path · distance-wise',
+    desc:'Full interchange-aware itinerary for the minimum-distance route between two stations.',
+    showControls:true,
+  },
+  path_time: {
+    eyebrow:'Module 06', title:'Shortest path · time-wise',
+    desc:'Full interchange-aware itinerary for the minimum-time route between two stations.',
+    showControls:true,
+  },
+};
+
+let currentMode = 'dist';
+
+function setMode(mode){
+  currentMode = mode;
+  document.querySelectorAll('.menu-item').forEach(b=> b.classList.toggle('active', b.dataset.mode===mode));
+  const m = MODES[mode];
+  document.getElementById('modeEyebrow').textContent = m.eyebrow;
+  document.getElementById('modeTitle').textContent = m.title;
+  document.getElementById('modeDesc').textContent = m.desc;
+  document.getElementById('controlsRow').style.display = m.showControls ? 'flex' : 'none';
+  clearHighlights();
+
+  if(mode === 'list'){ renderStationList(); return; }
+  if(mode === 'map'){ renderMapOnly(); return; }
+  renderEmpty();
+}
+
+function renderEmpty(){
+  document.getElementById('resultBadge').textContent = 'awaiting query';
+  document.getElementById('resultBody').innerHTML = `<div class="empty-state">Choose a source and destination, then run a query.<br><b>The route will animate on the map.</b></div>`;
+}
+
+function renderStationList(){
+  document.getElementById('resultBadge').textContent = STATIONS.length + ' total';
+  let html = '<div class="station-grid">';
+  sortedStations.forEach(s=>{
+    html += `<div class="station-chip"><span class="dot" style="background:${LINE_COLOR[s.lines[0]]}"></span>${s.name}${s.lines.length>1?` <span class="ln mono" style="color:var(--muted)">(${s.lines.join('/')})</span>`:''}</div>`;
+  });
+  html += '</div>';
+  document.getElementById('resultBody').innerHTML = html;
+}
+
+function renderMapOnly(){
+  document.getElementById('resultBadge').textContent = '4 lines · 3 interchanges';
+  document.getElementById('resultBody').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${Object.entries(LINE_NAME).map(([k,v])=>`
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+          <i style="width:22px;height:4px;border-radius:2px;background:${LINE_COLOR[k]};display:inline-block;"></i>
+          <b>${v} Line</b>
+        </div>`).join('')}
+      <div class="empty-state" style="text-align:left;padding:14px 0 0;">
+        Interchange hubs: <b>Kashmere Gate</b> (Yellow ↔ Red), <b>Rajiv Chowk</b> (Yellow ↔ Blue),
+        <b>Central Secretariat</b> (Yellow ↔ Violet), <b>Mandi House</b> (Blue ↔ Violet).
+      </div>
+    </div>`;
+}
+
+function fmtKm(v){ return v.toFixed(1) + ' km'; }
+function fmtTime(sec){
+  const mins = Math.round(sec/60);
+  return mins + ' min';
+}
+
+function runQuery(){
+  const src = srcSelect.value, dst = dstSelect.value;
+  if(src === dst){
+    document.getElementById('resultBadge').textContent = 'invalid';
+    document.getElementById('resultBody').innerHTML = `<div class="empty-state">Source and destination are the same station. Pick two different stops.</div>`;
+    clearHighlights();
+    return;
+  }
+  const mode = currentMode;
+  const distMode = (mode==='dist' || mode==='path_dist') ? 'distance' : 'time';
+  const result = graph.dijkstra(src, dst, distMode);
+  if(!result){
+    document.getElementById('resultBadge').textContent = 'no route';
+    document.getElementById('resultBody').innerHTML = `<div class="empty-state">No path found between these stations.</div>`;
+    clearHighlights();
+    return;
+  }
+  highlightRoute(result.path);
+  const stops = result.path.length;
+  const ic = graph.interchanges(result.path);
+  const interchangeCount = ic.filter(s=>s.interchange).length;
+
+  if(mode === 'dist'){
+    document.getElementById('resultBadge').textContent = 'computed';
+    document.getElementById('resultBody').innerHTML = `
+      <div class="metric-row">
+        <div class="metric accent"><div class="v mono">${fmtKm(result.cost)}</div><div class="l">Shortest distance</div></div>
+        <div class="metric"><div class="v mono">${stops}</div><div class="l">Stations on route</div></div>
+      </div>
+      <div class="empty-state" style="text-align:left;padding:0;">
+        <b>${graph.byId[src].name}</b> → <b>${graph.byId[dst].name}</b>, via ${interchangeCount} interchange${interchangeCount!==1?'s':''}.
+      </div>`;
+    return;
+  }
+  if(mode === 'time'){
+    document.getElementById('resultBadge').textContent = 'computed';
+    document.getElementById('resultBody').innerHTML = `
+      <div class="metric-row">
+        <div class="metric accent2"><div class="v mono">${fmtTime(result.cost)}</div><div class="l">Shortest time</div></div>
+        <div class="metric"><div class="v mono">${stops}</div><div class="l">Stations on route</div></div>
+      </div>
+      <div class="empty-state" style="text-align:left;padding:0;">
+        Model: <span class="mono">120s + 40s/km</span> per edge — matches the original time-cost formula.
+      </div>`;
+    return;
+  }
+  // path_dist / path_time -> full itinerary
+  const headlineVal = mode==='path_dist' ? fmtKm(result.cost) : fmtTime(result.cost);
+  const headlineLbl = mode==='path_dist' ? 'Total distance' : 'Total time';
+  let listHtml = '<ul class="route-list">';
+  ic.forEach((s, i)=>{
+    const lineTag = s.lines.map(l=>LINE_NAME[l]).join(' / ');
+    listHtml += `<li class="${s.interchange?'interchange':''}" style="animation-delay:${i*0.06}s"><b>${s.name}</b><span class="ln">${lineTag}${s.interchange?' · interchange':''}</span></li>`;
+  });
+  listHtml += '</ul>';
+
+  document.getElementById('resultBadge').textContent = 'computed';
+  document.getElementById('resultBody').innerHTML = `
+    <div class="metric-row">
+      <div class="metric ${mode==='path_dist'?'accent':'accent2'}"><div class="v mono">${headlineVal}</div><div class="l">${headlineLbl}</div></div>
+      <div class="metric"><div class="v mono">${interchangeCount}</div><div class="l">Interchanges</div></div>
+    </div>
+    ${listHtml}`;
+}
+
+document.querySelectorAll('.menu-item').forEach(btn=>{
+  btn.addEventListener('click', ()=> setMode(btn.dataset.mode));
+});
+
+const runBtn = document.getElementById('runBtn');
+runBtn.addEventListener('click', ()=>{
+  runBtn.classList.add('loading');
+  const original = runBtn.textContent;
+  runBtn.innerHTML = '<span class="spinner"></span>Computing…';
+  setTimeout(()=>{
+    runQuery();
+    runBtn.classList.remove('loading');
+    runBtn.textContent = original;
+  }, 420);
+});
+
+setMode('dist');
+
+/* ===== Count-up stats ===== */
+function countUp(el, target, duration=900){
+  const start = performance.now();
+  function tick(now){
+    const t = Math.min(1, (now-start)/duration);
+    const eased = 1 - Math.pow(1-t, 3);
+    el.textContent = Math.round(eased * target);
+    if(t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===== Boot sequence ===== */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    document.getElementById('bootScreen').classList.add('hide');
+    document.body.classList.remove('loading');
+    countUp(document.getElementById('statStations'), STATIONS.length);
+    countUp(document.getElementById('statEdges'), EDGES.length);
+  }, 650);
+});
+
+/* ===== Presentation mode ===== */
+document.getElementById('presentBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('present-mode');
+  const btn = document.getElementById('presentBtn');
+  btn.textContent = document.body.classList.contains('present-mode') ? '⛶ Exit' : '⛶ Present';
+  if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>
